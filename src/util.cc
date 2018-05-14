@@ -58,7 +58,11 @@ string find_uart(int verbosity){
   }
 
   if (verbosity >= TestHarness::VerbosityLevels::INFO) {
-    std::cout << "USING: " << return_value << std::endl;
+    if (return_value.empty()) {
+      std::cout << "UltraDebug UART not found" << std::endl;
+    } else {
+      std::cout << "USING: " << return_value << std::endl;
+    }
   }
 
   closedir(dir);
@@ -302,7 +306,7 @@ int TestHarness::GetAhdlc(raw_message* msg, microseconds timeout) {
         }
         return TRANSPORT_ERROR;
       } else if (decoder.frame_info.buffer_index >= PROTO_BUFFER_MAX_LEN) {
-        if (AhdlcDecoderInit(&decoder, CRC16) != AHDLC_OK) {
+        if (AhdlcDecoderInit(&decoder, CRC16, NULL) != AHDLC_OK) {
           FatalError("AhdlcDecoderInit()");
         }
         if (verbosity >= ERROR) {
@@ -367,7 +371,7 @@ void TestHarness::Init(const char* path) {
 
     decoder.buffer_len = input_buffer.size();
     decoder.pdu_buffer = input_buffer.data();
-    if (AhdlcDecoderInit(&decoder, CRC16) != AHDLC_OK) {
+    if (AhdlcDecoderInit(&decoder, CRC16, NULL) != AHDLC_OK) {
       FatalError("AhdlcDecoderInit()");
     }
   }
@@ -377,7 +381,7 @@ void TestHarness::Init(const char* path) {
   tty_fd = open(path, O_RDWR | O_NOCTTY | O_NDELAY);
   if (errno != 0) {
     perror("ERROR open()");
-    FatalError("");
+    FatalError("Cannot open debug UART to Citadel chip. Is UltraDebug board connected?");
   }
   errno = 0;
 
